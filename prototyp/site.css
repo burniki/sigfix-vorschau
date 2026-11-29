@@ -454,7 +454,8 @@ a.way:hover{transform:translateY(-4px);box-shadow:0 16px 32px #0029541A}
 /* LinkedIn-Button (Sekundär, extern): Logo links, externer Pfeil im Kreis */
 .btn.li{padding-left:22px;gap:12px}
 .btn.li .logo{width:22px;height:22px;color:#0A66C2;flex:none;transition:transform .5s var(--spring)}
-.btn.li:hover .logo{transform:scale(1.1)}
+/* LinkedIn-Logo bleibt beim Hover ruhig, nur das Pfeil-Icon reagiert */
+.btn.li:hover .logo{transform:none}
 .btn.li .circle svg{width:16px;height:16px}
 
 /* Kontakt-Kacheln: nur die Links darin sind klickbar */
@@ -1303,7 +1304,9 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:1279px){.hero>.dirwrap{top:28px}}
 
 /* ---------- Breitbild ab 1441 px: Flächen und Fotos laufen über die volle Breite,
-   Inhalte bleiben in einer Spalte von max. 1440 px (--cw) ---------- */
+   Inhalte bleiben in einer Spalte von max. 1440 px (--cw);
+   alle Inhalte beginnen links auf derselben Linie: Spaltenrand + 64 px
+   (Flächen mit 20 px Außenabstand bekommen deshalb 44 px + --gut) ---------- */
 @media (min-width:1441px){
   :root{--cw:1440px;--gut:max(0px,calc((100vw - var(--cw)) / 2))}
   .frame{max-width:none}
@@ -1311,8 +1314,8 @@ h1,h2,h3{text-wrap:balance}
   .head{padding-left:calc(48px + var(--gut));padding-right:calc(48px + var(--gut))}
   .in{padding-left:calc(64px + var(--gut));padding-right:calc(64px + var(--gut))}
   /* Startseite */
-  .stage h1{left:calc(48px + var(--gut))}
-  .hero>.notch{width:calc(640px + var(--gut));padding-left:calc(30px + var(--gut))}
+  .stage h1{left:calc(64px + var(--gut))}
+  .hero>.notch{width:calc(640px + var(--gut));padding-left:calc(66px + var(--gut))}
   .hero>.dirwrap{right:calc(48px + var(--gut))}
   .cap{left:calc(704px + var(--gut))}
   .intro2,.intro2.tight,.flow,.about{padding-left:calc(64px + var(--gut));padding-right:calc(64px + var(--gut))}
@@ -1327,12 +1330,12 @@ h1,h2,h3{text-wrap:balance}
   .dhero{padding-left:calc(64px + var(--gut));grid-template-columns:1fr calc(660px + var(--gut))}
   .banner{grid-template-columns:1fr calc(520px + var(--gut))}
   .ehero{grid-template-columns:1fr calc(560px + var(--gut))}
-  .ehero .t{padding-left:calc(64px + var(--gut))}
-  .banner .bt{padding-left:calc(56px + var(--gut))}
+  .ehero .t{padding-left:calc(44px + var(--gut))}
+  .banner .bt{padding-left:calc(44px + var(--gut))}
   .thanks{grid-template-columns:1fr calc(520px + var(--gut))}
-  .thanks .t{padding-left:calc(72px + var(--gut))}
-  .teamfoto .capx{left:calc(32px + var(--gut))}
-  .nf{padding-left:calc(24px + var(--gut))}
+  .thanks .t{padding-left:calc(44px + var(--gut))}
+  .teamfoto .capx{left:calc(44px + var(--gut))}
+  .nf{padding-left:calc(44px + var(--gut))}
   footer{padding-left:calc(48px + var(--gut));padding-right:calc(48px + var(--gut))}
 }
 @media (min-width:2200px){
