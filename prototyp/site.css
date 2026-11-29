@@ -1303,7 +1303,7 @@ h1,h2,h3{text-wrap:balance}
 @media (max-width:1279px){.hero>.dirwrap{top:28px}}
 
 /* ---------- Breitbild ab 1600 px: Flächen und Fotos laufen über die volle Breite,
-   Inhalte bleiben in ihrer Spalte (1680 px bzw. ab 2200 px 1840 px) ---------- */
+   Inhalte bleiben in einer Spalte von max. 1680 px (--cw) ---------- */
 @media (min-width:1600px){
   :root{--cw:1680px;--gut:max(0px,calc((100vw - var(--cw)) / 2))}
   .frame{max-width:none}
@@ -1312,13 +1312,12 @@ h1,h2,h3{text-wrap:balance}
   .in{padding-left:calc(64px + var(--gut));padding-right:calc(64px + var(--gut))}
   .stage h1{left:calc(48px + var(--gut))}
   .hero>.notch{width:calc(640px + var(--gut));padding-left:calc(30px + var(--gut))}
-  .dirwrap{right:calc(24px + var(--gut))}
+  .hero>.dirwrap{right:calc(48px + var(--gut))}
   .cap{left:calc(704px + var(--gut))}
   .intro2,.flow,.about{padding-left:calc(64px + var(--gut));padding-right:calc(64px + var(--gut))}
   .contact{padding-left:calc(20px + var(--gut));padding-right:calc(20px + var(--gut))}
   footer{padding-left:calc(48px + var(--gut));padding-right:calc(48px + var(--gut))}
 }
 @media (min-width:2200px){
-  :root{--cw:1840px}
   .stage{height:clamp(620px,calc(100vh - 124px),980px)}
 }
