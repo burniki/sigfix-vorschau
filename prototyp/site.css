@@ -1319,23 +1319,17 @@ h1,h2,h3{text-wrap:balance}
   .hero>.dirwrap{right:calc(48px + var(--gut))}
   .cap{left:calc(704px + var(--gut))}
   .intro2,.intro2.tight,.flow,.about{padding-left:calc(64px + var(--gut));padding-right:calc(64px + var(--gut))}
-  .contact{padding-left:calc(20px + var(--gut));padding-right:calc(20px + var(--gut))}
+  .contact{padding-left:calc(48px + var(--gut));padding-right:calc(48px + var(--gut))}
   /* Unterseiten: Textabschnitte in der Spalte */
   .sec,.big-title,.svcs,.story,.person,.more,.when{padding-left:calc(64px + var(--gut));padding-right:calc(64px + var(--gut))}
-  .gallery{padding-left:calc(20px + var(--gut));padding-right:calc(20px + var(--gut))}
-  /* Unterseiten: Inhaltskarten bleiben in der Spalte */
-  .legal,.miniflow,.cta{margin-left:calc(20px + var(--gut));margin-right:calc(20px + var(--gut))}
-  .ways{padding-left:calc(20px + var(--gut));padding-right:calc(20px + var(--gut))}
-  /* Unterseiten: Fotos und Farbflächen laufen bis zum Rand, ihr Text bleibt in der Spalte */
-  .dhero{padding-left:calc(64px + var(--gut));grid-template-columns:1fr calc(660px + var(--gut))}
-  .banner{grid-template-columns:1fr calc(520px + var(--gut))}
-  .ehero{grid-template-columns:1fr calc(560px + var(--gut))}
-  .ehero .t{padding-left:calc(44px + var(--gut))}
-  .banner .bt{padding-left:calc(44px + var(--gut))}
-  .thanks{grid-template-columns:1fr calc(520px + var(--gut))}
-  .thanks .t{padding-left:calc(44px + var(--gut))}
-  .teamfoto .capx{left:calc(44px + var(--gut))}
-  .nf{padding-left:calc(44px + var(--gut))}
+  .gallery{padding-left:calc(48px + var(--gut));padding-right:calc(48px + var(--gut))}
+  /* Inhaltskarten: so breit wie der Kopf (Spaltenrand + 48 px) */
+  .legal,.miniflow,.cta{margin-left:calc(48px + var(--gut));margin-right:calc(48px + var(--gut))}
+  .ways{padding-left:calc(48px + var(--gut));padding-right:calc(48px + var(--gut))}
+  /* Unterseiten: Foto- und Farbkarten genau so breit wie der Kopf
+     (links bündig mit dem Logo, rechts mit der Notfallnummer = Spaltenrand + 48 px) */
+  .banner,.ehero,.thanks,.teamfoto,.nf{margin-left:calc(48px + var(--gut));margin-right:calc(48px + var(--gut))}
+  .dhero{padding-left:calc(64px + var(--gut));padding-right:calc(48px + var(--gut))}
   footer{padding-left:calc(48px + var(--gut));padding-right:calc(48px + var(--gut))}
 }
 @media (min-width:2200px){
@@ -1344,3 +1338,9 @@ h1,h2,h3{text-wrap:balance}
 
 /* Ablauf-Schritte: Punkt mit gerader Größe, damit er auf ganzen Pixeln exakt mittig im Ring sitzt (Ring innen 20 px, Punkt 10 px) */
 .ring i{width:10px;height:10px}
+
+/* Titel-Einblendung: oben Platz lassen, damit Umlaut-Punkte (z. B. Ü) nicht abgeschnitten werden */
+.rv-title .w{padding-top:.16em;margin-top:-.16em}
+/* … und die Startposition so tief legen, dass auch die Punkte vor dem Einblenden verdeckt sind */
+.rv-title .wi{translate:0 calc(105% + .2em)}
+@keyframes rvMask{from{translate:0 calc(105% + .2em)}to{translate:0 0}}
