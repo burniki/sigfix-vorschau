@@ -1338,3 +1338,6 @@ h1,h2,h3{text-wrap:balance}
 @media (min-width:2200px){
   .stage{height:clamp(620px,calc(100vh - 124px),980px)}
 }
+
+/* Ablauf-Schritte: Punkt mit gerader Größe, damit er auf ganzen Pixeln exakt mittig im Ring sitzt (Ring innen 20 px, Punkt 10 px) */
+.ring i{width:10px;height:10px}
