@@ -99,7 +99,10 @@ const splitWords=(el,cls)=>{const walk=n=>{[...n.childNodes].forEach(c=>{
 const lineIndex=(el,sel,apply)=>{let top=null,l=-1;$$(sel,el).forEach(w=>{const y=w.offsetTop;if(top===null||Math.abs(y-top)>4){l++;top=y}apply(w,l)})};
 const PARAS=$$('p').filter(notIn).filter(e=>!e.closest('.rv-stagger,.rv-title,.rv-fade')&&e.textContent.trim().length>0);
 PARAS.forEach(p=>{splitWords(p,'pw');p.classList.add('rv-lines')});
-const measureLines=()=>PARAS.forEach(p=>lineIndex(p,'.pw',(w,l)=>w.style.setProperty('--l',l)));
+// Aufeinanderfolgende Absätze im selben Block laufen als ein Text: Zeilen werden über die Absätze hinweg durchgezählt
+const GROUPS=[];PARAS.forEach(p=>{const prev=p.previousElementSibling;const g=prev&&GROUPS.find(g=>g[g.length-1]===prev);g?g.push(p):GROUPS.push([p])});
+const grpOf=new Map();GROUPS.forEach(g=>g.forEach(p=>grpOf.set(p,g)));
+const measureLines=()=>GROUPS.forEach(g=>{let off=0;g.forEach(p=>{let m=-1;lineIndex(p,'.pw',(w,l)=>{w.style.setProperty('--l',l+off);m=l});off+=m+2})});
 requestAnimationFrame(measureLines);document.fonts&&document.fonts.ready.then(measureLines);
 let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(measureLines,150)});
 const FADES='.lbl,.crumb,.counter,.outs-lbl,.who,.bignum,.status,.q,.field,.send,.dir .label,.capx,.hint,.gmore,.filters,.consent,.sec-head .tlink,.notch .proof,.tile,.tlink,.banner h2,.rail>.btn,.ft img,.ft .slogan,.fb,.person img,.legal h2,.miniflow .sec-head>.tlink,.det';
@@ -117,14 +120,16 @@ const flush=()=>{raf=0;const list=[...pending].filter(e=>!e.classList.contains('
   list.sort((a,b)=>prio(a)-prio(b)||(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1));
   // Zeitleiste: jedes Element startet, sobald das vorige „unterwegs“ ist – große Elemente brauchen mehr Vorlauf
   const lines=(e,sel)=>{let m=0;e.querySelectorAll(sel).forEach(x=>{m=Math.max(m,+(x.style.getPropertyValue('--l')||0))});return m+1};
-  const lead=e=>e.classList.contains('rv-title')?100+lines(e,'.wi')*85:e.classList.contains('rv-lines')?80+lines(e,'.pw')*55:
+  const lead=e=>e.classList.contains('rv-title')?100+lines(e,'.wi')*85:e.classList.contains('rv-lines')?80+(grpOf.has(e)?Math.max(...grpOf.get(e).map(p=>lines(p,'.pw'))):lines(e,'.pw'))*55:
     e.classList.contains('rv-stagger')?60+Math.min(e.children.length,6)*45:e.classList.contains('rv-img')?140:70;
   // nur was gerade sichtbar ist, bekommt einen Platz in der Abfolge; Übersprungenes (z. B. nach Sprunglink) erscheint sofort
   const vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<vh};
-  let t=first?160:0;const starts=list.map(e=>{if(!vis(e))return -1;const s=t;t+=lead(e);return s});first=false;
+  let t=first?160:0;const leaderOf=e=>{const g=grpOf.get(e);return g&&g[0]!==e&&list.includes(g[0])?g[0]:null};
+  const starts=list.map(e=>{if(leaderOf(e))return null;const g=grpOf.get(e);if(!(g?g.some(vis):vis(e)))return -1;const s=t;t+=lead(e);return s});first=false;
+  list.forEach((e,i)=>{const L=leaderOf(e);if(L)starts[i]=starts[list.indexOf(L)]}); // Absätze einer Gruppe starten gemeinsam, die Zeilen-Nummer staffelt sie
   const last=Math.max(0,...starts),k=last>1200?1200/last:1; // sehr lange Abschnitte: Abstände gleichmäßig straffen
   list.forEach((e,i)=>{e.style.setProperty('--d',(starts[i]<0?0:Math.round(starts[i]*k))+'ms');e.classList.add('is-in')});};
-const queue=e=>{if(e.classList.contains('is-in'))return;pending.add(e);if(!raf)raf=requestAnimationFrame(flush)};
+const queue=e=>{if(e.classList.contains('is-in'))return;(grpOf.get(e)||[e]).forEach(x=>{if(!x.classList.contains('is-in'))pending.add(x)});if(!raf)raf=requestAnimationFrame(flush)};
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){queue(x.target);io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
 const start=()=>{items.forEach(e=>io.observe(e));const vh=innerHeight;items.forEach(e=>{if(e.getBoundingClientRect().top<vh*.9)queue(e)})};
 addEventListener('scroll',()=>{const vh=innerHeight;items.forEach(e=>{if(!e.classList.contains('is-in')&&e.getBoundingClientRect().top<vh*.9)queue(e)})},{passive:true});
