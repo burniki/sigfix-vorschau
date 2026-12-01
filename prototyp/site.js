@@ -45,13 +45,19 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 /* Formular: Anliegen vorauswählen (?anliegen=K) und nach dem Senden zur Danke-Seite */
 const pre=new URLSearchParams(location.search).get('anliegen');
 if(pre)document.querySelectorAll(`.chip[data-k="${pre}"]`).forEach(c=>c.setAttribute('aria-pressed','true'));
-/* Handy: Anliegen als Dropdown, mit den Chips synchron */
-document.querySelectorAll('.form .anl select').forEach(s=>{
-  const box=s.closest('.form');
-  const upd=()=>s.classList.toggle('empty',!s.value);
-  if(pre)s.value=pre;upd();
-  s.addEventListener('change',()=>upd()||box.querySelectorAll('.chips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===s.value?'true':'false')));
-  box.querySelectorAll('.chips .chip').forEach(c=>c.addEventListener('click',()=>setTimeout(()=>{const on=box.querySelector('.chips .chip[aria-pressed="true"]');s.value=on?on.dataset.k:'';upd()},0)));
+/* Handy: Anliegen als aufklappbare Mehrfachauswahl, mit den Chips synchron */
+document.querySelectorAll('.form .anl').forEach(a=>{
+  const box=a.closest('.form'),btn=a.querySelector('.anl-btn'),v=btn.querySelector('.v');
+  const chips=[...box.querySelectorAll('.chips .chip')],opts=[...a.querySelectorAll('.opt')];
+  const sync=()=>{const on=chips.filter(c=>c.getAttribute('aria-pressed')==='true');
+    opts.forEach(o=>o.setAttribute('aria-selected',chips.find(c=>c.dataset.k===o.dataset.k).getAttribute('aria-pressed')));
+    v.textContent=on.length?on.map(c=>a.querySelector(`.opt[data-k="${c.dataset.k}"] .ol`).textContent).join(', '):'Bitte auswählen';btn.classList.toggle('empty',!on.length)};
+  const open=o=>{a.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+  btn.addEventListener('click',()=>open(!a.classList.contains('open')));
+  opts.forEach(o=>o.addEventListener('click',()=>{chips.find(c=>c.dataset.k===o.dataset.k).click()}));
+  chips.forEach(c=>c.addEventListener('click',()=>setTimeout(sync,0)));
+  document.addEventListener('click',e=>{if(e.isTrusted&&!a.contains(e.target))open(false)});
+  sync();
 });
 document.querySelectorAll('form .submit').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{location.href='danke.html'},2700)));
 
