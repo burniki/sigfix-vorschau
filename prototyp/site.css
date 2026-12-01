@@ -1353,3 +1353,132 @@ h1,h2,h3{text-wrap:balance}
    (statt schlagartig zu erscheinen) – gleiche Kurve wie die übrigen Link-Animationen */
 .cols a:not(:has(.msr,svg)),.cols a.fi span,.legal nav a{text-decoration:none!important;background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;padding-bottom:2px;transition:background-size .5s var(--ease),color .3s var(--ease)}
 .cols a:not(:has(.msr,svg)):hover,.cols a.fi:hover span,.legal nav a:hover{background-size:100% 1px}
+
+/* ===================================================================
+   Design-Review Dezember 2026: Korrekturen H1 bis N18
+   (jede Regel unten erklärt kurz, was sie bewirkt)
+   =================================================================== */
+
+/* H1 · Startseite: Hero-Foto so verschieben, dass die Arbeiter rechts unterhalb der
+   Überschrift stehen und weder Überschrift noch Leistungskarte sie verdecken.
+   Desktop: Foto oben ausgerichtet, die Leute rutschen unter die Überschrift. */
+.stage>.layer.sky{background-position:50% 0}
+/* Sehr breite Bildschirme: Hero wächst mit der Fensterhöhe mit (statt bei 956 px zu enden),
+   Foto etwas größer und links ausgerichtet, damit die Leute zwischen Textblock und Karte stehen */
+@media (min-width:2200px){
+  .hero>.stage{height:clamp(716px,calc(100vh - 28px),1180px)}
+  .stage>.layer.sky{background-size:110% auto;background-position:0 0}
+}
+/* Gestapelter Einstieg (Tablet): Foto etwas größer, links oben ausgerichtet,
+   die Leute stehen dann rechts unter der Überschrift */
+@media (max-width:1179px){.stage>.layer.sky{background-size:130% auto;background-position:0 0}}
+/* Handy: Foto nach der Höhe skaliert, Leute unter die (mehrzeilige) Überschrift */
+@media (max-width:639px){.stage>.layer.sky{background-size:auto 140%;background-position:41% 0}}
+
+/* H5 · Einheitliche Schriftgrößen-Skala für alle Seiten:
+   H1 Seitentitel · H1 im Leistungs-Einstieg · H2 Abschnitt · H2 in Karten · H3 · Einleitungs-Satz */
+:root{--t-h1:68px;--t-h1d:56px;--t-h2:48px;--t-h2c:36px;--t-h3:30px;--t-st:30px}
+@media (max-width:1279px){:root{--t-h1:60px;--t-h1d:50px;--t-h2:44px;--t-h2c:34px;--t-h3:28px;--t-st:28px}}
+@media (max-width:1023px){:root{--t-h1:52px;--t-h1d:44px;--t-h2:40px;--t-h2c:30px;--t-h3:26px;--t-st:26px}}
+@media (max-width:639px){:root{--t-h1:40px;--t-h1d:34px;--t-h2:32px;--t-h2c:26px;--t-h3:24px;--t-st:22px}}
+.big-title h1{font-size:var(--t-h1);letter-spacing:-2px}
+.dhero h1,.thanks h1{font-size:var(--t-h1d)}
+.sec-head h2,.miniflow .sec-head h2,.panel h2,.story h2,.about h2,.rail h2,.when h2{font-size:var(--t-h2)}
+.cta h2,.person h2,.banner h2,.svc h2{font-size:var(--t-h2c)}
+.blk h3,.prep h3,.more h2{font-size:var(--t-h3)}
+.blk h3{letter-spacing:-.8px;line-height:1.1}
+.intro2 .stmt{font-size:var(--t-st);letter-spacing:-.6px;line-height:1.35}
+
+/* N15 · Ein einziger Stil für kleine Überschriften-Labels (vorher drei verschiedene) */
+.lbl,.intro2 .lbl,.rail .lbl,.sec-head .lbl,.about .lbl,.outs-lbl,.dir .label,.person small,.way small,.bignum small,.legal nav small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--muted)}
+.way.dark small{color:#9FB0C4}
+
+/* M8 · Deko-Icons entfernt: Abstände dort korrigieren, wo vorher ein Icon stand */
+.proof span{padding:8px 14px}
+.banner h2{line-height:1.15}
+.pair .sol p{padding-top:0}
+.ecard .ct b{padding-top:0}
+.when .it .tx{padding-top:0}
+.when .it{padding:18px 0}
+.teamfoto .capx{padding:10px 18px}
+.teamfoto .capx .tx{padding-top:0}
+.counter{font-size:15px}
+/* Kompakter Ablauf: Schritt-Nummern statt Icons */
+.miniflow .ln .num{width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none;line-height:1}
+.miniflow .ln .num.em{background:var(--orange)}
+
+/* H3 · Über uns, Geschäftsführer: statt doppelter Kennzahlen kurze Angaben, wer zuständig ist */
+.data.info div{gap:4px}
+.data.info span{font-size:15px;font-weight:600}
+.data.info b{font-size:18px;letter-spacing:0;line-height:1.35}
+@media (max-width:639px){
+  .data.info div{display:flex;flex-direction:column;gap:2px;padding:14px 0}
+  .data.info b{font-size:17px}
+}
+
+/* H6 · Entstörung „Das hilft uns beim Anruf“: weiße Karte statt Senfgelb */
+.prep{background:#fff}
+
+/* M7 · Entstörung: gleicher Einstieg wie die anderen Leistungsseiten (Text links, Foto rechts),
+   Notfall-Betonung über den orangen Statuspunkt und die große Nummer */
+.dhero-em{height:clamp(640px,calc(100vh - 140px),720px)}
+.dhero-em .status{background:#fff;color:var(--navy)}
+.dhero-em .bignum small{margin-bottom:8px}
+.dhero-em .bignum a{color:var(--navy)}
+.dhero-em .bignum em{color:var(--muted)}
+@media (min-width:1024px){.dhero-em .bignum a{font-size:44px}}
+@media (max-width:1023px){.dhero-em{height:auto}}
+
+/* M12 · Leistungsseiten: kompakter Kontakt-Block statt komplettem Formular */
+.kcta{margin-top:140px;margin-bottom:0}
+.kcta .lbl{margin-bottom:12px}
+.kcta p{max-width:620px}
+@media (max-width:1023px){.kcta{margin-top:96px}}
+@media (max-width:639px){.kcta{margin-top:80px}}
+
+/* N16 · Über uns „Drei Dinge …“: Titel größer, ohne Icon */
+.values b{font-size:20px}
+.values div{gap:10px}
+
+/* N18 · Weitere Leistungen: Bezeichnungen beginnen alle auf derselben Höhe direkt unter dem Icon */
+@media (min-width:640px){
+  .more a{justify-content:flex-start;gap:16px;height:auto;min-height:148px}
+}
+@media (min-width:640px) and (max-width:1023px){.more a{min-height:128px}}
+
+/* M14 · Ausführlicher Ablauf (eigene Seite): kleinere Abstände und Fotos */
+.big-title+.flow{margin-top:72px}
+.flow{padding-top:140px;padding-bottom:160px}
+.content{gap:160px}
+.pic{height:420px}
+@media (max-width:1279px){.flow{padding-top:120px;padding-bottom:140px}}
+@media (max-width:1023px){.flow{padding-top:88px;padding-bottom:96px}.content{gap:96px}.pic{height:360px}.big-title+.flow{margin-top:56px}}
+@media (max-width:639px){.content{gap:72px}.pic{height:260px}.big-title+.flow{margin-top:40px}}
+
+/* M9 · Handy: Kennzahlen als 2×2-Raster ohne Icons statt vier großer Blöcke */
+@media (max-width:639px){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+  .fact{padding-top:16px;gap:8px}
+  .fact b{font-size:30px}
+  .fact span{font-size:14px;line-height:1.45}
+}
+
+/* M10 · Handy: ein gemeinsamer Seitenrand von 16 px für Kopf, Text und Karten,
+   damit alle Kanten untereinander fluchten */
+@media (max-width:639px){
+  .head{padding:0 16px}
+  .mnav-in{padding:0 16px}
+  .hero{padding:0 16px 16px}
+  .hero>.stage{margin:calc(var(--hh) * -1) -16px 0}
+  .stage h1{left:16px;right:16px}
+  .intro2,.intro2.tight,.flow,.about,.sec,.big-title,.svcs,.story,.person,.more,.when,.gallery,.ways{padding-left:16px;padding-right:16px}
+  .gallery .sec-head{padding:0}
+  .contact{padding-left:16px;padding-right:16px}
+  .miniflow,.cta,.banner,.ehero,.thanks,.teamfoto,.legal,.nf{margin-left:16px;margin-right:16px}
+  .dhero{padding-left:16px;padding-right:16px}
+  .dhero .txt{padding-left:0;padding-right:0}
+  footer{padding-left:16px;padding-right:16px}
+}
+
+/* H3 · Startseite „Über uns“: ohne die doppelten Kennzahlen braucht der Name etwas Abstand zum Text */
+.about p+.who{margin-top:32px}
