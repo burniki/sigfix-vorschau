@@ -45,6 +45,14 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 /* Formular: Anliegen vorauswählen (?anliegen=K) und nach dem Senden zur Danke-Seite */
 const pre=new URLSearchParams(location.search).get('anliegen');
 if(pre)document.querySelectorAll(`.chip[data-k="${pre}"]`).forEach(c=>c.setAttribute('aria-pressed','true'));
+/* Handy: Anliegen als Dropdown, mit den Chips synchron */
+document.querySelectorAll('.form .anl select').forEach(s=>{
+  const box=s.closest('.form');
+  const upd=()=>s.classList.toggle('empty',!s.value);
+  if(pre)s.value=pre;upd();
+  s.addEventListener('change',()=>upd()||box.querySelectorAll('.chips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===s.value?'true':'false')));
+  box.querySelectorAll('.chips .chip').forEach(c=>c.addEventListener('click',()=>setTimeout(()=>{const on=box.querySelector('.chips .chip[aria-pressed="true"]');s.value=on?on.dataset.k:'';upd()},0)));
+});
 document.querySelectorAll('form .submit').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{location.href='danke.html'},2700)));
 
 /* Galerie mit Vollbild-Ansicht */

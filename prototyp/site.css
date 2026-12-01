@@ -1359,21 +1359,7 @@ h1,h2,h3{text-wrap:balance}
    (jede Regel unten erklärt kurz, was sie bewirkt)
    =================================================================== */
 
-/* H1 · Startseite: Hero-Foto so verschieben, dass die Arbeiter rechts unterhalb der
-   Überschrift stehen und weder Überschrift noch Leistungskarte sie verdecken.
-   Desktop: Foto oben ausgerichtet, die Leute rutschen unter die Überschrift. */
-.stage>.layer.sky{background-position:50% 0}
-/* Sehr breite Bildschirme: Hero wächst mit der Fensterhöhe mit (statt bei 956 px zu enden),
-   Foto etwas größer und links ausgerichtet, damit die Leute zwischen Textblock und Karte stehen */
-@media (min-width:2200px){
-  .hero>.stage{height:clamp(716px,calc(100vh - 28px),1180px)}
-  .stage>.layer.sky{background-size:110% auto;background-position:0 0}
-}
-/* Gestapelter Einstieg (Tablet): Foto etwas größer, links oben ausgerichtet,
-   die Leute stehen dann rechts unter der Überschrift */
-@media (max-width:1179px){.stage>.layer.sky{background-size:130% auto;background-position:0 0}}
-/* Handy: Foto nach der Höhe skaliert, Leute unter die (mehrzeilige) Überschrift */
-@media (max-width:639px){.stage>.layer.sky{background-size:auto 140%;background-position:41% 0}}
+/* H1 · Startseite: Hero-Bildausschnitt bewusst wie vorher (Agim 01.12.: „vorher besser“) */
 
 /* H5 · Einheitliche Schriftgrößen-Skala für alle Seiten:
    H1 Seitentitel · H1 im Leistungs-Einstieg · H2 Abschnitt · H2 in Karten · H3 · Einleitungs-Satz */
@@ -1482,3 +1468,21 @@ h1,h2,h3{text-wrap:balance}
 
 /* H3 · Startseite „Über uns“: ohne die doppelten Kennzahlen braucht der Name etwas Abstand zum Text */
 .about p+.who{margin-top:32px}
+
+/* Kontaktformular · Anliegen auf dem Handy als Dropdown statt umbrechender Chips (Agim 01.12.) */
+.form .anl{display:none;position:relative}
+.form .anl select{appearance:none;-webkit-appearance:none;width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--navy);border:1.5px solid #D3D0C6;border-radius:14px;padding:16px 48px 16px 16px;background:#fff;cursor:pointer;transition:border-color .25s var(--ease),box-shadow .3s var(--ease)}
+.form .anl select:focus{border-color:var(--navy);box-shadow:0 0 0 4px #2F5FA833;outline:none}
+.form .anl select.empty{color:#8A877F}
+.form .anl .dd{position:absolute;right:16px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:var(--navy);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media (max-width:639px){.form .chips{display:none}.form .anl{display:block}}
+
+/* Leistungsliste · Trennlinien gerade statt mit Rundung (Agim 01.12.), mobil mehr Luft */
+.row+.row{box-shadow:none}
+.row+.row::after{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--stone-2);pointer-events:none}
+@media (max-width:639px){
+  .dir .row{padding:16px 10px;gap:16px}
+  .row+.row::after{left:10px;right:10px}
+  .dirwrap .dir{padding:24px 8px 10px}
+  .dir h2{padding-bottom:14px}
+}
