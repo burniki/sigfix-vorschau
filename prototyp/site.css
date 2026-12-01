@@ -1502,3 +1502,19 @@ h1,h2,h3{text-wrap:balance}
   .dirwrap .dir{padding:24px 8px 10px}
   .dir h2{padding-bottom:14px}
 }
+
+/* Startseite Hero · Badges mit Kontur und Icon, Leistungskarte mit mehr Luft (Agim 01.12.) */
+.proof.ic span{padding:7px 14px 7px 10px;gap:7px;box-shadow:inset 0 0 0 1.5px #D3D0C6}
+.proof.ic .msr{font-size:18px;line-height:1;color:var(--navy)}
+.dirwrap .dir{padding:30px 12px 12px}
+.dir .label{padding-bottom:6px}
+.dir h2{padding-bottom:18px}
+.dirwrap .dir .row{padding:clamp(10px,calc((100vh - 560px) / 24),14px) 14px}
+.dirwrap .dir{padding-top:clamp(26px,calc((100vh - 400px) / 16),30px)}
+.dir h2{padding-bottom:clamp(12px,calc((100vh - 500px) / 22),18px)}
+@media (max-width:639px){.dirwrap .dir{padding:24px 8px 10px}.dirwrap .dir .row{padding:16px 10px}.dir h2{padding-bottom:14px}}
+
+/* S-Kante direkt unter dem Kopf (Ablauf-Seite): oben rechts rund, oben links hohl nach oben,
+   damit sie parallel zur Kopf-Kante läuft statt mit ihr eine „Lasche" zu bilden (Agim 01.12.) */
+.big-title+.flow{border-radius:0 var(--sr) var(--sr) 0}
+.big-title+.flow::before{right:auto;left:0;background:radial-gradient(circle at 100% 0,transparent calc(var(--sr) - .6px),#fff var(--sr))}
