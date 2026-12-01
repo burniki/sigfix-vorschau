@@ -1344,3 +1344,8 @@ h1,h2,h3{text-wrap:balance}
 /* … und die Startposition so tief legen, dass auch die Punkte vor dem Einblenden verdeckt sind */
 .rv-title .wi{translate:0 calc(105% + .2em)}
 @keyframes rvMask{from{translate:0 calc(105% + .2em)}to{translate:0 0}}
+/* Kopfleiste: ganz weicher, dezenter Schatten, sobald Inhalt darunter durchläuft.
+   drop-shadow statt box-shadow, damit er auch der runden S-Kante (::after) folgt. */
+.hbg{filter:drop-shadow(0 0 0 transparent);transition:box-shadow .3s var(--ease),filter .5s var(--ease)}
+.hscrolled .hbg{filter:drop-shadow(0 8px 18px rgba(0,41,84,.07)) drop-shadow(0 1px 3px rgba(0,41,84,.05))}
+.menu-open .hbg{filter:none}
