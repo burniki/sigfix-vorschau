@@ -1349,3 +1349,7 @@ h1,h2,h3{text-wrap:balance}
 .hbg{filter:drop-shadow(0 0 0 transparent);transition:box-shadow .3s var(--ease),filter .5s var(--ease)}
 .hscrolled .hbg{filter:drop-shadow(0 8px 18px rgba(0,41,84,.07)) drop-shadow(0 1px 3px rgba(0,41,84,.05))}
 .menu-open .hbg{filter:none}
+/* Footer- und Inhaltsverzeichnis-Links: Unterstreichung gleitet beim Hover weich von links herein
+   (statt schlagartig zu erscheinen) – gleiche Kurve wie die übrigen Link-Animationen */
+.cols a:not(:has(.msr,svg)),.cols a.fi span,.legal nav a{text-decoration:none!important;background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;padding-bottom:2px;transition:background-size .5s var(--ease),color .3s var(--ease)}
+.cols a:not(:has(.msr,svg)):hover,.cols a.fi:hover span,.legal nav a:hover{background-size:100% 1px}
