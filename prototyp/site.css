@@ -1546,3 +1546,12 @@ h1,h2,h3{text-wrap:balance}
   .stage .cap{bottom:68px}
 }
 @media (min-width:1600px){.hero>.stage{height:calc(clamp(716px,calc(100vh - 28px),956px) + 44px)}}
+
+/* Startseite Hero: Übergang Textkasten → Foto ohne Stufe. Das Eckstück ist 46px groß,
+   also muss auch der Bogen 46px Radius haben, sonst steht oben eine „Nase" (Agim 02.12.) */
+.notch::after{background:radial-gradient(circle at 100% 0,transparent 45.4px,var(--stone) 46px)}
+/* Badge im Foto: links genauso weit von der Textkasten-Kante wie unten vom Fotorand (24px) */
+@media (min-width:1180px){
+  .stage .cap{left:calc(min(640px,calc(100% - 592px)) - 2px + 24px);bottom:calc(44px + 24px)}
+}
+@media (min-width:1441px){.stage .cap{left:calc(640px + var(--gut) - 2px + 24px)}}
