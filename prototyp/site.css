@@ -1534,3 +1534,15 @@ h1,h2,h3{text-wrap:balance}
 @media (hover:none){.eg .dz{opacity:1;scale:1}}
 @media (max-width:1023px){.egrid,.egrid[style*="--n:1"],.egrid[style*="--n:2"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:639px){.egrid,.egrid[style*="--n:1"],.egrid[style*="--n:2"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.eg{border-radius:16px}.eg .dz{width:26px;height:26px;right:6px;top:6px}}
+
+/* Startseite Hero (Desktop): rechts unten keine runde Ecke mehr, sondern das Foto läuft
+   hohl nach unten aus – parallel zum Bogen des Kopfes oben rechts (Agim 02.12.).
+   Die Bühne wird dafür 44px höher und per Maske geformt; die Höhe im Fluss bleibt gleich. */
+@media (min-width:1180px){
+  .hero>.stage{height:calc(clamp(716px,calc(100vh - 28px),872px) + 44px);margin-bottom:-44px;border-radius:0;
+    -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 44px) no-repeat,radial-gradient(circle at 0 100%,transparent 43.5px,#000 44px) right bottom/44px 44px no-repeat;
+    mask:linear-gradient(#000 0 0) top/100% calc(100% - 44px) no-repeat,radial-gradient(circle at 0 100%,transparent 43.5px,#000 44px) right bottom/44px 44px no-repeat}
+  .stage.rv-img{--r:0!important}
+  .stage .cap{bottom:68px}
+}
+@media (min-width:1600px){.hero>.stage{height:calc(clamp(716px,calc(100vh - 28px),956px) + 44px)}}
