@@ -235,7 +235,7 @@ matchMedia('(min-width:1024px)').addEventListener('change',e=>{if(e.matches)set(
 const items=[...document.querySelectorAll('[data-zoom]')];if(!items.length)return;
 const RM=()=>document.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ov=document.createElement('div');ov.className='zoomlb';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Bild vergrößert');
-ov.innerHTML='<button class="zclose" type="button">Schließen<i>✕</i></button><figure><img alt=""><video muted loop playsinline></video><figcaption></figcaption></figure>';
+ov.innerHTML='<button class="zclose" type="button">Schließen<i>✕</i></button><figure><img alt=""><video controls playsinline preload="auto"></video><figcaption></figcaption></figure>';
 document.body.append(ov);
 const im=ov.querySelector('img'),vd=ov.querySelector('video'),fc=ov.querySelector('figcaption'),cl=ov.querySelector('.zclose');let from=null,busy=false,md=null;
 const EASE='cubic-bezier(.22,1,.36,1)';
@@ -250,7 +250,7 @@ async function open(btn){if(busy)return;busy=true;from=btn;const th=btn.querySel
   if(isV){vd.poster=th.poster;vd.preload='auto';vd.setAttribute('aria-label',btn.dataset.cap||'');
     const src=th.currentSrc||th.src;if(vd.getAttribute('src')!==src){vd.src=src;vd.load()}
     if(vd.readyState<2)await Promise.race([new Promise(r=>{vd.onloadeddata=r;vd.onerror=r}),new Promise(r=>setTimeout(r,1500))]);
-    try{vd.currentTime=th.currentTime||0}catch(e){}vd.play().catch(()=>{})}
+    vd.muted=true;vd.loop=false;try{vd.currentTime=0}catch(e){}vd.play().catch(()=>{})}
   else{im.src=th.currentSrc||th.src;im.alt=btn.dataset.cap||'';
     if(!im.complete)await new Promise(r=>{im.onload=r;im.onerror=r})}
   ov.classList.add('open');document.documentElement.style.overflow='hidden';
@@ -267,7 +267,7 @@ async function close(){if(busy||!from)return;busy=true;const th=from.querySelect
   else ov.classList.remove('open');
   vd.pause();document.documentElement.style.overflow='';from.focus({preventScroll:true});from=null;busy=false}
 items.forEach(b=>b.addEventListener('click',()=>open(b)));
-cl.addEventListener('click',close);im.addEventListener('click',close);vd.addEventListener('click',close);
+cl.addEventListener('click',close);im.addEventListener('click',close);
 ov.addEventListener('click',e=>{if(e.target===ov||e.target.tagName==='FIGURE')close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
 })();

@@ -1566,3 +1566,6 @@ h1,h2,h3{text-wrap:balance}
 /* … und unten ebenfalls gespiegelt: unten links rund, unten rechts hohl nach unten (Agim 02.12.) */
 .big-title+.flow{border-radius:0 var(--sr) 0 var(--sr)}
 .big-title+.flow::after{left:auto;right:0;background:radial-gradient(circle at 0 100%,transparent calc(var(--sr) - .6px),#fff var(--sr))}
+
+/* Großansicht Video: richtiger Player mit Leiste, kein Schließen per Klick aufs Video */
+.zoomlb video{cursor:auto;background:#000}
