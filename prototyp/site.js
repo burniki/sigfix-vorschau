@@ -235,34 +235,48 @@ matchMedia('(min-width:1024px)').addEventListener('change',e=>{if(e.matches)set(
 const items=[...document.querySelectorAll('[data-zoom]')];if(!items.length)return;
 const RM=()=>document.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ov=document.createElement('div');ov.className='zoomlb';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Bild vergrößert');
-ov.innerHTML='<button class="zclose" type="button">Schließen<i>✕</i></button><figure><img alt=""><figcaption></figcaption></figure>';
+ov.innerHTML='<button class="zclose" type="button">Schließen<i>✕</i></button><figure><img alt=""><video muted loop playsinline></video><figcaption></figcaption></figure>';
 document.body.append(ov);
-const im=ov.querySelector('img'),fc=ov.querySelector('figcaption'),cl=ov.querySelector('.zclose');let from=null,busy=false;
+const im=ov.querySelector('img'),vd=ov.querySelector('video'),fc=ov.querySelector('figcaption'),cl=ov.querySelector('.zclose');let from=null,busy=false,md=null;
 const EASE='cubic-bezier(.22,1,.36,1)';
 // Transformation, die das große Bild genau auf die kleine Karte legt
 // gleichmäßig skaliert (keine Verzerrung) und auf den Ausschnitt der Karte zugeschnitten
-const flip=thumb=>{const a=thumb.getBoundingClientRect(),b=im.getBoundingClientRect();
+const flip=thumb=>{const a=thumb.getBoundingClientRect(),b=md.getBoundingClientRect();
   const s=Math.max(a.width/b.width,a.height/b.height),ix=(b.width-a.width/s)/2,iy=(b.height-a.height/s)/2;
   const tx=a.left+a.width/2-b.left-s*b.width/2,ty=a.top+a.height/2-b.top-s*b.height/2;
   return {t:`translate(${tx}px,${ty}px) scale(${s})`,c:`inset(${iy}px ${ix}px round ${12/s}px)`}};
-async function open(btn){if(busy)return;busy=true;from=btn;const th=btn.querySelector('img');
-  im.src=th.currentSrc||th.src;im.alt=btn.dataset.cap||'';fc.textContent=btn.dataset.cap||'';
-  if(!im.complete)await new Promise(r=>{im.onload=r;im.onerror=r});
+async function open(btn){if(busy)return;busy=true;from=btn;const th=btn.querySelector('img,video'),isV=th.tagName==='VIDEO';
+  ov.classList.toggle('isv',isV);md=isV?vd:im;fc.textContent=btn.dataset.cap||'';
+  if(isV){vd.poster=th.poster;vd.preload='auto';vd.setAttribute('aria-label',btn.dataset.cap||'');
+    const src=th.currentSrc||th.src;if(vd.getAttribute('src')!==src){vd.src=src;vd.load()}
+    if(vd.readyState<2)await Promise.race([new Promise(r=>{vd.onloadeddata=r;vd.onerror=r}),new Promise(r=>setTimeout(r,1500))]);
+    try{vd.currentTime=th.currentTime||0}catch(e){}vd.play().catch(()=>{})}
+  else{im.src=th.currentSrc||th.src;im.alt=btn.dataset.cap||'';
+    if(!im.complete)await new Promise(r=>{im.onload=r;im.onerror=r})}
   ov.classList.add('open');document.documentElement.style.overflow='hidden';
   if(!RM()){const f=flip(th);th.style.visibility='hidden';
-    const R=parseFloat(getComputedStyle(im).borderTopLeftRadius)||0;
-    await im.animate([{transform:f.t,clipPath:f.c},{transform:'none',clipPath:`inset(0px 0px round ${R}px)`}],{duration:620,easing:EASE}).finished;
+    const R=parseFloat(getComputedStyle(md).borderTopLeftRadius)||0;
+    await md.animate([{transform:f.t,clipPath:f.c},{transform:'none',clipPath:`inset(0px 0px round ${R}px)`}],{duration:620,easing:EASE}).finished;
     th.style.visibility=''}
   ov.classList.add('done');cl.focus({preventScroll:true});busy=false}
-async function close(){if(busy||!from)return;busy=true;const th=from.querySelector('img');ov.classList.remove('done');
+async function close(){if(busy||!from)return;busy=true;const th=from.querySelector('img,video');ov.classList.remove('done');
   if(!RM()){const f=flip(th);th.style.visibility='hidden';ov.classList.remove('open');ov.style.visibility='visible';
-    const R=parseFloat(getComputedStyle(im).borderTopLeftRadius)||0;
-    await im.animate([{transform:'none',clipPath:`inset(0px 0px round ${R}px)`},{transform:f.t,clipPath:f.c}],{duration:520,easing:EASE}).finished;
+    const R=parseFloat(getComputedStyle(md).borderTopLeftRadius)||0;
+    await md.animate([{transform:'none',clipPath:`inset(0px 0px round ${R}px)`},{transform:f.t,clipPath:f.c}],{duration:520,easing:EASE}).finished;
     ov.style.visibility='';th.style.visibility=''}
   else ov.classList.remove('open');
-  document.documentElement.style.overflow='';from.focus({preventScroll:true});from=null;busy=false}
+  vd.pause();document.documentElement.style.overflow='';from.focus({preventScroll:true});from=null;busy=false}
 items.forEach(b=>b.addEventListener('click',()=>open(b)));
-cl.addEventListener('click',close);im.addEventListener('click',close);
+cl.addEventListener('click',close);im.addEventListener('click',close);vd.addEventListener('click',close);
 ov.addEventListener('click',e=>{if(e.target===ov||e.target.tagName==='FIGURE')close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open'))close()});
+})();
+
+/* Bildreihe: kurze Einsatz-Videos laufen stumm in Schleife, nur solange sichtbar */
+(function(){
+const vids=[...document.querySelectorAll('.eg.vid video')];if(!vids.length)return;
+const RM=()=>document.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(RM())return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.25});
+vids.forEach(v=>io.observe(v));
 })();
