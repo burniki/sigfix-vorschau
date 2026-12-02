@@ -1563,3 +1563,6 @@ h1,h2,h3{text-wrap:balance}
 /* Vergrößern: Videos im selben Overlay wie Fotos */
 .zoomlb video{display:none;max-width:min(1100px,100%);max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);width:auto;height:auto;border-radius:24px;transform-origin:0 0;cursor:zoom-out}
 .zoomlb.isv video{display:block}.zoomlb.isv img{display:none}
+/* … und unten ebenfalls gespiegelt: unten links rund, unten rechts hohl nach unten (Agim 02.12.) */
+.big-title+.flow{border-radius:0 var(--sr) 0 var(--sr)}
+.big-title+.flow::after{left:auto;right:0;background:radial-gradient(circle at 0 100%,transparent calc(var(--sr) - .6px),#fff var(--sr))}
