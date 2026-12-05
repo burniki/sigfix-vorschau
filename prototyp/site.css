@@ -390,8 +390,8 @@ body.reduce .reveal{opacity:1;transform:none}
 /* ===== Einblend-Animationen (als Animationen, damit sie Hover-Effekte nicht stören) =====
    Bewegung: sanft auslaufend (--rv-move). Sichtbarkeit: weich, etwas kürzer (--rv-fade).
    Bilder öffnen sich ruhig an- und auslaufend (--rv-open). Startzeiten setzt site.js je nach Größe. */
-:root{--rv-move:cubic-bezier(.25,1,.5,1);--rv-fade:cubic-bezier(.33,0,.2,1);--rv-open:cubic-bezier(.7,0,.2,1)}
-@keyframes rvMoveY{from{translate:0 14px}to{translate:0 0}}
+:root{--rv-move:cubic-bezier(.16,1,.3,1);--rv-fade:cubic-bezier(.33,0,.2,1);--rv-open:cubic-bezier(.7,0,.2,1);--rv-y:26px}
+@keyframes rvMoveY{from{translate:0 var(--rv-y)}to{translate:0 0}}
 @keyframes rvMoveX{from{translate:-12px 0}to{translate:0 0}}
 @keyframes rvOpacity{from{opacity:0}to{opacity:1}}
 @keyframes rvMask{from{translate:0 105%}to{translate:0 0}}
@@ -400,17 +400,17 @@ body.reduce .reveal{opacity:1;transform:none}
 /* Titel: Zeilen gleiten maskiert von unten herein */
 .rv-title .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
 .rv-title .wi{display:inline-block;translate:0 105%}
-.rv-title.is-in .wi{animation:rvMask 1.1s var(--rv-move) calc(var(--d,0ms) + var(--l,0) * 85ms) both}
+.rv-title.is-in .wi{animation:rvMask 1.25s var(--rv-move) calc(var(--d,0ms) + var(--l,0) * 90ms) both}
 /* Texte, Labels, Kleinteile */
 .rv-fade{opacity:0}
-.rv-fade.is-in{animation:rvOpacity .8s var(--rv-fade) var(--d,0ms) both,rvMoveY 1s var(--rv-move) var(--d,0ms) both}
+.rv-fade.is-in{animation:rvOpacity .9s var(--rv-fade) var(--d,0ms) both,rvMoveY 1.2s var(--rv-move) var(--d,0ms) both}
 /* Gruppen: Reihen von links nach rechts, Listen von oben nach unten */
 .rv-stagger>*{opacity:0}
-.rv-stagger.is-in>*{animation:rvOpacity .8s var(--rv-fade) calc(var(--d,0ms) + var(--i,0) * 80ms) both,rvMoveY 1s var(--rv-move) calc(var(--d,0ms) + var(--i,0) * 80ms) both}
-.rv-stagger.list.is-in>*{animation-name:rvOpacity,rvMoveX}
+.rv-stagger.is-in>*{animation:rvOpacity .9s var(--rv-fade) calc(var(--d,0ms) + var(--i,0) * 90ms) both,rvMoveY 1.2s var(--rv-move) calc(var(--d,0ms) + var(--i,0) * 90ms) both}
+.rv-stagger.list.is-in>*{animation-name:rvOpacity,rvMoveY}
 /* Bilder: öffnen sich von unten, Foto zoomt sanft zurück */
 .rv-img{clip-path:inset(28% 0 0 0 round var(--r,32px));opacity:0}
-.rv-img.is-in{animation:rvClip 1.6s var(--rv-move) var(--d,0ms) both,rvOpacity 1.1s var(--rv-fade) var(--d,0ms) both}
+.rv-img.is-in{animation:rvClip 1.6s var(--rv-move) var(--d,0ms) both,rvOpacity 1.1s var(--rv-fade) var(--d,0ms) both,rvMoveY 1.6s var(--rv-move) var(--d,0ms) both}
 .rv-img>img,.rv-img>.layer.sky{scale:1.08}
 .rv-img.is-in>img,.rv-img.is-in>.layer.sky{animation:rvZoom 2.2s var(--rv-move) var(--d,0ms) both}
 
@@ -418,7 +418,7 @@ body.reduce .reveal{opacity:1;transform:none}
 @keyframes rvLine{from{translate:0 100%}to{translate:0 0}}
 .rv-lines .pw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.2em;margin-bottom:-.2em}
 .rv-lines .pi{display:inline-block;translate:0 100%;opacity:0}
-.rv-lines.is-in .pi{animation:rvLine 1s var(--rv-move) calc(var(--d,0ms) + var(--l,0) * 70ms) both,rvOpacity .7s var(--rv-fade) calc(var(--d,0ms) + var(--l,0) * 70ms) both}
+.rv-lines.is-in .pi{animation:rvLine 1.15s var(--rv-move) calc(var(--d,0ms) + var(--l,0) * 80ms) both,rvOpacity .85s var(--rv-fade) calc(var(--d,0ms) + var(--l,0) * 80ms) both}
 body.reduce .rv-lines .pi{opacity:1!important;translate:0 0!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.rv-lines .pi{opacity:1!important;translate:0 0!important;animation:none!important}}
 /* Seitenwechsel */
@@ -1794,3 +1794,71 @@ h1,h2,h3,.stage h1,.big-title h1,.dhero h1,.ehero h1,.thanks h1,.nf h1,.kF .fh1,
 .legal section a:hover{text-decoration-thickness:2px}
 /* Icons als SVG: gleiche Größe wie vorher (1em), Farbe aus dem Text */
 svg.msr{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.15em;overflow:visible}
+
+/* ===== Barrierefreiheit (WCAG 2.2 AA) ===== */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:12px;z-index:10000;background:var(--navy);color:#fff;font-weight:700;font-size:16px;padding:14px 20px;border-radius:999px;text-decoration:none;transform:translateY(-160%);transition:transform .2s var(--ease)}
+.skip:focus{transform:none;outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--navy)}
+main:focus{outline:none}
+html{scroll-padding-top:120px}
+/* Kontraste */
+.p2 .q{color:#6C6A63}
+.r2{color:#B8390A}
+.form .req{color:#B8390A}
+.anl-btn .v{color:#74716A}
+.anl-btn[data-has] .v,.anl.has .anl-btn .v{color:var(--navy)}
+.field input::placeholder,.field textarea::placeholder{color:#74716A;opacity:1}
+.field input,.field textarea,.anl-btn{border-color:#8F8B82}
+.num.em{font-size:19px}
+/* Zielgrößen mind. 24 px */
+.legal nav a{display:inline-flex;align-items:center;min-height:28px}
+.crumb a:not(.c0){display:inline-flex;align-items:center;min-height:28px}
+.madeby a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Fokus: überall gut sichtbar (mind. 3:1), nie von Nachbarn verdeckt */
+:root{--focus:#1756C8}
+:focus-visible{outline:3px solid var(--focus)!important;outline-offset:3px}
+footer :focus-visible,.on-dark :focus-visible,.banner :focus-visible,.lb :focus-visible,.zoomlb :focus-visible,.stage :focus-visible,.proto-bar :focus-visible{outline-color:#fff!important}
+.row:focus-visible,.dir .row:focus-visible,.p2i a:focus-visible,.legal nav a:focus-visible,.opt:focus-visible{outline-offset:-3px}
+.row:focus-visible{border-radius:14px}
+.field input:focus-visible,.field textarea:focus-visible{outline-offset:2px}
+/* Kontrast: genauere Regeln überschreiben */
+.roll .r2{color:#B8390A}
+.miniflow .ln .num.em{font-size:19px}
+/* Leistungsliste: Pfeil-Kreis füllt sich beim Hover wie bei den Secondary-Buttons */
+.row .go{position:relative;overflow:hidden;isolation:isolate}
+.row .go::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--navy);transform:scale(0);transition:transform .45s var(--ease);z-index:-1}
+.row .go svg{position:relative}
+.row:hover .go,.row:focus-visible .go{background:var(--stone);color:#fff}
+.row:hover .go::before,.row:focus-visible .go::before{transform:scale(1)}
+.row.em:hover .go::before,.row[data-k="E"]:hover .go::before{background:var(--navy)}
+/* Ablauf: Schritte in der Leiste sind Links */
+a.step{text-decoration:none;cursor:pointer}
+a.step:hover{color:var(--navy)}
+a.step:hover .ring{border-color:var(--navy)}
+a.step:focus-visible{outline-offset:2px;border-radius:12px}
+.blk h3:focus{outline:none}
+/* Leistungen: „Nicht sicher …“ als zwei Wege (Variante I) */
+.cta.cta2{display:block}
+.cta2 .ihead{margin-bottom:28px}
+.cta2 .ways2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cta2 .wy{display:flex;align-items:center;gap:16px;padding:20px 20px 20px 22px;border-radius:24px;background:var(--stone);text-decoration:none;color:var(--navy);transition:background-color .3s var(--ease)}
+.cta2 .wy:hover{background:#E6E3DB}
+.cta2 .wy img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:center 15%;flex:none}
+.cta2 .wy .ic{width:56px;height:56px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}.cta2 .wy .ic .msr{font-size:26px}
+.cta2 .wy .tx{flex:1;min-width:0}.cta2 .wy small{display:block;font-size:14px;color:var(--muted)}.cta2 .wy b{display:block;font-size:20px;margin-top:2px;white-space:nowrap}
+.cta2 .gocirc{position:relative;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;flex:none;overflow:hidden;isolation:isolate;transition:color .3s}
+.cta2 .gocirc::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--navy);transform:scale(0);transition:transform .45s var(--ease);z-index:-1}
+.cta2 .gocirc svg{width:18px;height:18px;transition:transform .5s var(--spring)}
+.cta2 .wy:hover .gocirc,.cta2 .wy:focus-visible .gocirc{color:#fff}
+.cta2 .wy:hover .gocirc::before,.cta2 .wy:focus-visible .gocirc::before{transform:scale(1)}
+.cta2 .wy:hover .gocirc svg{transform:scale(1.15)}
+@media (max-width:1023px){.cta2 .ways2{grid-template-columns:1fr}}
+@media (max-width:639px){.cta2 .wy{padding:16px}.cta2 .wy b{font-size:18px}.cta2 .wy img,.cta2 .wy .ic{width:48px;height:48px}}
+/* ===== Bewegungssystem: Hover-Übergänge einheitlich weich (0,45 s, gleiche Kurve) ===== */
+:root{--hover:.45s}
+header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,.iplain a,.legal nav a,.tlink,
+.btn,.circle,.chip,.chip .ic svg,.chip .ic .msr,.row::before,.row .go,.cta2 .wy,.cta2 .gocirc,.fpills a,
+.field input,.field textarea,.anl-btn,.anl .ck,.opt,.step,.ring,.ring i,.mnav nav a .go,.det .dz,.eg .dz,.ph .cap,.ph .zoom,
+.lb .close,.lb .nb,.zoomlb .zclose,.more a,.way{transition-duration:var(--hover)!important;transition-timing-function:var(--ease)!important}
+.submit .label{transition:opacity .22s var(--ease)!important}
