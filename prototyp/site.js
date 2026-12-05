@@ -230,18 +230,17 @@ const anim=(g,a,b,ms)=>new Promise(r=>{const t0=performance.now();const f=n=>{co
 let busy=false;
 function go(url){if(busy)return;busy=true;
   if(RM()||!L){location.href=url;return}
-  try{sessionStorage.setItem('sfx','1')}catch(e){}
   const g=geo();put(g,g.start);L.classList.add('on');root.classList.add('sx-run');
   anim(g,g.start,g.cover,560).then(()=>{location.href=url})}
 window.sfGo=go;
 // Ankommen: Seite startet verdeckt (Klasse sx-in aus dem Kopf der Seite), dann gibt die S-Kante sie frei
-if(L&&root.classList.contains('sx-in')){try{sessionStorage.removeItem('sfx')}catch(e){}
+if(L&&root.classList.contains('sx-in')){
   const g=geo();put(g,g.cover);L.classList.add('on');root.classList.add('sx-run');root.classList.remove('sx-in');
   const ready=document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,900))]):Promise.resolve();
   ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(()=>{
     anim(g,g.cover,g.end,720).then(()=>{L.classList.remove('on');root.classList.remove('sx-run');put(g,1e6)});
     setTimeout(()=>dispatchEvent(new Event('sxreveal')),160)});
-}else{try{sessionStorage.removeItem('sfx')}catch(e){}}
+}
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||a.target)return;
   const href=a.getAttribute('href');if(!/\.html(#.*)?$/.test(href))return;
