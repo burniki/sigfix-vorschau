@@ -1779,3 +1779,10 @@ h1,h2,h3,.stage h1,.big-title h1,.dhero h1,.ehero h1,.thanks h1,.nf h1,.kF .fh1,
 .submit.busy .circle svg.morph,.submit.done .circle svg.morph{transform:none}
 @keyframes mspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.m-ring{animation:none!important}}
+/* Logos: exakte ganze Pixelmaße (kein unscharfes Skalieren) */
+.head .logo img{height:54px;width:162px}
+.ft img{height:70px;width:210px}
+@media (max-width:1023px){.head .logo img{height:46px;width:138px}}
+@media (max-width:639px){.head .logo img{height:38px;width:114px}.ft img{height:56px;width:168px}}
+/* Icons: optische Größe passend zur Schriftgröße */
+.msr{font-optical-sizing:auto}
