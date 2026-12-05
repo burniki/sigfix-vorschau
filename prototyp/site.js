@@ -59,7 +59,47 @@ document.querySelectorAll('.form .anl').forEach(a=>{
   document.addEventListener('click',e=>{if(e.isTrusted&&!a.contains(e.target))open(false)});
   sync();
 });
-document.querySelectorAll('form .submit').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{location.href='danke.html'},2700)));
+/* Kontaktformular: Pflichtfelder, Telefon/E-Mail-Prüfung, Botschutz, Senden-Zustand */
+document.querySelectorAll('form.form').forEach(f=>{
+  const t0=Date.now();
+  const tel=f.querySelector('input[name=telefon]'),mail=f.querySelector('input[name=email]'),btn=f.querySelector('.submit');
+  // Telefon: nur Ziffern, ein + nur ganz vorne
+  tel&&tel.addEventListener('input',()=>{const v=tel.value,p=tel.selectionStart;let c=v.replace(/[^\d+]/g,'');c=(c[0]==='+'?'+':'')+c.replace(/\+/g,'');if(c!==v){tel.value=c;try{tel.setSelectionRange(Math.max(0,p-(v.length-c.length)),Math.max(0,p-(v.length-c.length)))}catch(e){}}});
+  const setErr=(box,msg)=>{if(!box)return;const s=box.querySelector(':scope>.ferr');box.classList.toggle('err',!!msg);if(s)s.textContent=msg||''};
+  const picked=()=>f.querySelectorAll('.chips .chip[aria-pressed=true]').length>0;
+  const checks=[
+    [()=>f.querySelector('[data-need=anl]'),()=>picked()?'':'Bitte wählen Sie mindestens ein Thema aus.'],
+    [()=>f.querySelector('#f-name').closest('.field'),()=>f.querySelector('#f-name').value.trim().length>=2?'':'Bitte geben Sie Ihren Namen an.'],
+    [()=>f.querySelector('#f-firma').closest('.field'),()=>f.querySelector('#f-firma').value.trim()?'':'Bitte geben Sie Ihre Firma an.'],
+    [()=>tel.closest('.field'),()=>{const v=tel.value.trim();if(!v)return 'Bitte geben Sie eine Telefonnummer an.';return /^\+?\d{6,15}$/.test(v)?'':'Bitte nur Ziffern eingeben, ein + am Anfang ist erlaubt.'}],
+    [()=>mail.closest('.field'),()=>{const v=mail.value.trim();if(!v)return 'Bitte geben Sie eine E-Mail-Adresse an.';return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?'':'Bitte eine gültige E-Mail-Adresse mit @ eingeben.'}],
+    [()=>f.querySelector('#f-msg').closest('.field'),()=>f.querySelector('#f-msg').value.trim().length>=5?'':'Bitte schreiben Sie kurz, worum es geht.'],
+    [()=>f.querySelector('[data-need=consent]'),()=>f.querySelector('input[name=einwilligung]').checked?'':'Bitte stimmen Sie der Datenschutzerklärung zu.']
+  ];
+  let tried=false;
+  const validate=()=>{let first=null;checks.forEach(([box,test])=>{const b=box(),m=test();setErr(b,m);if(m&&!first)first=b});return first};
+  // nach dem ersten Absenden live nachprüfen
+  f.addEventListener('input',()=>{tried&&validate()});f.addEventListener('change',()=>{tried&&validate()});
+  f.addEventListener('click',e=>{if(tried&&e.target.closest('.chip,.opt'))setTimeout(validate,0)});
+  f.addEventListener('submit',e=>{e.preventDefault();if(btn.classList.contains('busy')||btn.classList.contains('done'))return;
+    tried=true;const first=validate();
+    if(first){first.scrollIntoView({behavior:'smooth',block:'center'});const i=first.querySelector('input:not([type=checkbox]),textarea,.anl-btn,.chip');i&&setTimeout(()=>i.focus({preventScroll:true}),350);return}
+    // Botschutz: verstecktes Feld ausgefüllt oder unter 3 Sekunden = Bot → still abbrechen
+    const bot=(f.querySelector('input[name=webseite]').value!=='')||(Date.now()-t0<3000);
+    const lab=btn.querySelector('.label'),errBox=f.querySelector('.fsend-err');
+    const say=t=>{lab.style.opacity=0;setTimeout(()=>{lab.textContent=t;lab.style.opacity=1},160)};
+    errBox&&(errBox.hidden=true);btn.classList.remove('fail');
+    btn.style.width=btn.offsetWidth+'px';  // Breite bleibt während des ganzen Ablaufs gleich
+    btn.classList.add('busy');say('Wird gesendet');
+    // Prototyp: Versand wird simuliert. Mit ?fehler=1 in der Adresse lässt sich der Fehlerfall testen.
+    const send=new Promise((ok,no)=>setTimeout(()=>(/[?&]fehler=1/.test(location.search)?no():ok()),1400));
+    send.then(()=>{btn.classList.remove('busy');if(bot){btn.style.width='';say('Anfrage absenden');return}
+      btn.classList.add('done');say('Gesendet');setTimeout(()=>{location.href='danke.html'},1100)})
+    .catch(()=>{btn.classList.remove('busy');btn.classList.add('fail');say('Erneut senden');
+      if(errBox){errBox.hidden=false;errBox.scrollIntoView({behavior:'smooth',block:'nearest'})}
+      /* Breite bleibt, damit nichts springt */});
+  });
+});
 
 /* Galerie mit Vollbild-Ansicht */
 const lb=document.getElementById('lb');
@@ -81,6 +121,25 @@ if(lb){
 }
 })();
 
+/* ===== Schöne Umbrüche: nie ein einzelnes Wort allein in der letzten Zeile ===== */
+(function(){
+const SKIP=/^(SCRIPT|STYLE|SVG|svg|TEXTAREA|INPUT|SELECT|OPTION|BUTTON|CODE|PRE)$/;
+// k = wie viele Wörter am Ende zusammenbleiben (Regel: mindestens 3, bei sehr kurzen Texten 2)
+const glue=(n,k)=>{const s=n.textContent.replace(/\s+$/,'');let out=s,c=0;for(let j=out.length-1;j>0&&c<k-1;j--){if(out[j]===' '){out=out.slice(0,j)+'\u00A0'+out.slice(j+1);c++}}if(c<k-1&&/^ /.test(out)&&n.previousSibling&&n.previousSibling.nodeType===1){out='\u00A0'+out.slice(1);c++;const pp=n.previousSibling.previousSibling;if(c<k-1&&pp&&pp.nodeType===3&&/\S +$/.test(pp.textContent))pp.textContent=pp.textContent.replace(/ +$/,'\u00A0')}if(c)n.textContent=out+n.textContent.slice(s.length)};
+const words=s=>s.trim().split(/\s+/).filter(Boolean).length;
+document.querySelectorAll('body *').forEach(el=>{
+  if(SKIP.test(el.tagName)||el.closest('svg,.proto-bar,.msr'))return;
+  if(words(el.textContent)<3)return;
+  let n=el.lastChild;while(n&&n.nodeType===3&&!n.textContent.trim())n=n.previousSibling;
+  if(!n)return;
+  // endet der Text mit einem kurzen Element (z. B. Hinweis, Badge): Leerzeichen davor schützen
+  if(n.nodeType===1&&words(n.textContent)<=2){const pv=n.previousSibling;if(pv&&pv.nodeType===3&&/\S +$/.test(pv.textContent))pv.textContent=pv.textContent.replace(/ +$/,'\u00A0')}
+  // letzte Textstelle (Icons und Anhängsel am Ende überspringen): letzte zwei Wörter verbinden
+  while(n&&!(n.nodeType===3&&n.textContent.trim()))n=n.previousSibling;
+  if(n)glue(n,words(el.textContent)>=5?3:2);
+});
+})();
+
 /* ===== Einblend-Animationen ===== */
 (function(){
 const RM=document.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,7 +149,7 @@ const notIn=el=>!el.closest('.lb')&&!el.closest('.proto-bar')&&!el.closest('.mna
 $$('.reveal').forEach(e=>e.classList.remove('reveal'));
 // 1) Gruppen (horizontal = Reihen, list = senkrechte Listen)
 const ROWS='.facts,.proof,.outs,.terms,.scope,.values,.next3,.ways,.grid6,.row4,.data,.gcols,.scope5 .r2,.form .chips,.cols,.actions';
-const LISTS='.pairs,#dir,.when>div:first-child,.prep,.direct,.legal nav,.rail .steps';
+const LISTS='.pairs,.p2,#dir,.when>div:first-child,.prep,.direct,.legal nav,.rail .steps';
 $$(ROWS).filter(notIn).forEach(g=>g.classList.add('rv-stagger'));
 $$(LISTS).filter(notIn).forEach(g=>g.classList.add('rv-stagger','list'));
 $$('.scope5').forEach(g=>{g.classList.add('rv-stagger')});
@@ -99,8 +158,8 @@ $$('.rv-stagger').forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty(
 const TITLES='h1,.sec-head h2,.story h2,.about h2,.panel h2,.cta h2,.svc h2,.blk h3,.rail h2,.person h2,.more h2,.when h2,.miniflow h2,.intro2 .stmt,.thanks h1,.legal h2,.prep h3,.values b,.next3 b,.scope b,.ecard b';
 $$(TITLES).filter(notIn).filter(t=>!t.querySelector('.tile,.msr')).forEach(t=>{
   const walk=n=>{[...n.childNodes].forEach(c=>{
-    if(c.nodeType===3){const parts=c.textContent.split(/(\s+)/);const f=document.createDocumentFragment();
-      parts.forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.append(' ');return}const w=document.createElement('span');w.className='w';const wi=document.createElement('span');wi.className='wi';wi.textContent=p;w.append(wi);f.append(w)});c.replaceWith(f)}
+    if(c.nodeType===3){const parts=c.textContent.split(/([ \t\n\r]+)/);const f=document.createDocumentFragment();
+      parts.forEach(p=>{if(!p)return;if(/^[ \t\n\r]+$/.test(p)){f.append(' ');return}const w=document.createElement('span');w.className='w';const wi=document.createElement('span');wi.className='wi';wi.textContent=p;w.append(wi);f.append(w)});c.replaceWith(f)}
     else if(c.nodeType===1&&c.tagName!=='BR'){const w=document.createElement('span');w.className='w';const wi=document.createElement('span');wi.className='wi';c.replaceWith(w);wi.append(c);w.append(wi)}})};
   walk(t);t.classList.add('rv-title');
   requestAnimationFrame(()=>{let top=null,l=-1;$$('.w',t).forEach(w=>{const y=w.offsetTop;if(top===null||Math.abs(y-top)>4){l++;top=y}w.querySelector('.wi').style.setProperty('--l',l)})});
@@ -108,7 +167,7 @@ $$(TITLES).filter(notIn).filter(t=>!t.querySelector('.tile,.msr')).forEach(t=>{
 // 3) Text & Kleinteile weich
 // 3a) Absätze: Zeile für Zeile einblenden
 const splitWords=(el,cls)=>{const walk=n=>{[...n.childNodes].forEach(c=>{
-  if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.append(' ');return}const w=document.createElement('span');w.className=cls;const i=document.createElement('span');i.className='pi';i.textContent=p;w.append(i);f.append(w)});c.replaceWith(f)}
+  if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/([ \t\n\r]+)/).forEach(p=>{if(!p)return;if(/^[ \t\n\r]+$/.test(p)){f.append(' ');return}const w=document.createElement('span');w.className=cls;const i=document.createElement('span');i.className='pi';i.textContent=p;w.append(i);f.append(w)});c.replaceWith(f)}
   else if(c.nodeType===1&&c.tagName!=='BR'){const w=document.createElement('span');w.className=cls;const i=document.createElement('span');i.className='pi';c.replaceWith(w);i.append(c);w.append(i)}})};walk(el)};
 const lineIndex=(el,sel,apply)=>{let top=null,l=-1;$$(sel,el).forEach(w=>{const y=w.offsetTop;if(top===null||Math.abs(y-top)>4){l++;top=y}apply(w,l)})};
 const PARAS=$$('p').filter(notIn).filter(e=>!e.closest('.rv-stagger,.rv-title,.rv-fade')&&e.textContent.trim().length>0);
@@ -122,7 +181,7 @@ let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(measureLine
 const FADES='.lbl,.crumb,.counter,.outs-lbl,.who,.bignum,.status,.q,.field,.send,.dir .label,.capx,.hint,.gmore,.filters,.consent,.sec-head .tlink,.notch .proof,.tile,.tlink,.banner h2,.rail>.btn,.ft img,.ft .slogan,.fb,.person img,.legal h2,.miniflow .sec-head>.tlink,.det';
 $$(FADES).filter(notIn).filter(e=>!e.closest('.rv-stagger,.rv-title,.rv-fade')).forEach(e=>e.classList.add('rv-fade'));
 // 4) Bilder
-const IMGS='.stage,.dhero .photo,.pic,.svc .ph,.banner .bi,.ehero .bi,.thanks .bi,.portrait,.teamfoto,.nf,.scope .im,.ecard .im';
+const IMGS='.stage,.dhero .photo,.pic,.svc .ph,.banner,.ehero .bi,.thanks .bi,.portrait,.teamfoto,.nf,.scope .im,.ecard .im';
 $$(IMGS).filter(notIn).filter(e=>!e.closest('.rv-stagger')||e.matches('.scope .im,.ecard .im')).forEach(e=>{e.classList.add('rv-img');const r=getComputedStyle(e).borderTopLeftRadius;e.style.setProperty('--r',r)});
 // Reihenfolge: Was gleichzeitig ins Bild kommt, erscheint nacheinander in Lesereihenfolge
 const PRIO=['.stage','.stage h1','.notch .proof','.notch p','.notch .actions','#dir'];

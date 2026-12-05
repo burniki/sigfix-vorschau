@@ -34,13 +34,9 @@ document.querySelectorAll('.nav').forEach(nav=>{
   let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{nav.classList.add('init');place(links.find(x=>x.classList.contains('on')));requestAnimationFrame(()=>requestAnimationFrame(()=>nav.classList.remove('init')))},120)});
   window.SFNav.push({nav,links,setActive});
 });
-// Absenden
-document.querySelectorAll('.submit').forEach(s=>{let busy=false;const lab=s.querySelector('.label'),orig=lab.textContent;
-  s.addEventListener('click',e=>{e.preventDefault();if(busy)return;busy=true;s.style.width=s.offsetWidth+'px';
-    requestAnimationFrame(()=>{s.classList.add('busy');s.style.width='58px'});
-    setTimeout(()=>{s.classList.remove('busy');s.classList.add('done');lab.textContent='Gesendet';s.style.width='';s.style.width=s.scrollWidth+'px'},1700);
-    setTimeout(()=>{s.classList.remove('done');lab.textContent=orig;s.style.width='';busy=false},4200);
-  })});
+// Hover der Hauptbuttons: hellere Fläche wächst genau bis zur entferntesten Ecke aus dem weißen Kreis
+document.querySelectorAll('.btn.primary').forEach(b=>b.addEventListener('pointerenter',()=>{const c=b.querySelector('.circle');if(!c)return;const r=b.getBoundingClientRect(),k=c.getBoundingClientRect();const cx=k.left+k.width/2-r.left,cy=k.top+k.height/2-r.top;const d=Math.hypot(Math.max(cx,r.width-cx),Math.max(cy,r.height-cy));b.style.setProperty('--hs',((d*2+4)/k.width).toFixed(2))}));
+// Absenden: siehe site.js (Formularprüfung + Senden-Zustand)
 // Bewegung reduzieren (Schalter, falls vorhanden)
 const rm=document.getElementById('rm');rm&&rm.addEventListener('change',e=>document.body.classList.toggle('reduce',e.target.checked));
 })();
