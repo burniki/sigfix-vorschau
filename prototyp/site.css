@@ -1862,3 +1862,20 @@ header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,
 .field input,.field textarea,.anl-btn,.anl .ck,.opt,.step,.ring,.ring i,.mnav nav a .go,.det .dz,.eg .dz,.ph .cap,.ph .zoom,
 .lb .close,.lb .nb,.zoomlb .zclose,.more a,.way{transition-duration:var(--hover)!important;transition-timing-function:var(--ease)!important}
 .submit .label{transition:opacity .22s var(--ease)!important}
+
+/* ===== Hover: weich ein- und ausblenden (06.12.) =====
+   Farben, Flächen, Rahmen und Schatten blenden mit einer sanften Kurve über, die am Anfang nicht springt.
+   Bewegung (Größe, Verschieben) behält die auslaufende Kurve. */
+:root{--hover:.45s;--hover-fade:.5s;--ease-fade:cubic-bezier(.45,0,.25,1)}
+header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,.iplain a,.legal nav a,.legal section a,.tlink,
+.btn,.circle,.chip,.chip .ic svg,.chip .ic .msr,.row .go,.cta2 .wy,.cta2 .gocirc,.fpills a,.eg-more,
+.field input,.field textarea,.anl-btn,.anl .ck,.opt,.step,.ring,.ring i,.mnav nav a .go,.det .dz,.eg .dz,.ph .cap,.ph .zoom,
+.lb .close,.lb .nb,.lb .chip,.zoomlb .zclose,.more a,.way{
+  transition-property:color,background-color,border-color,box-shadow,opacity,text-decoration-color,text-decoration-thickness,fill,stroke,filter,transform,scale,background-size,background-position!important;
+  transition-duration:var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover-fade),var(--hover),var(--hover),.5s,.5s!important;
+  transition-timing-function:var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease-fade),var(--ease),var(--ease),var(--ease),var(--ease)!important}
+/* Rahmen, die erst beim Hover erscheinen: als unsichtbarer Rahmen schon da, damit sie einblenden statt aufzuploppen */
+.fpills a,.crumb a.c0{box-shadow:inset 0 0 0 1.5px rgba(0,41,84,0)}
+.lb .chip{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0)}
+.nav .ghost{transition:left var(--hover) var(--ease),width var(--hover) var(--ease),opacity var(--hover-fade) var(--ease-fade)!important}
+.btn.submit{transition:width .55s var(--ease),padding .55s var(--ease),background-color var(--hover-fade) var(--ease-fade),color var(--hover-fade) var(--ease-fade),box-shadow var(--hover-fade) var(--ease-fade),transform var(--hover) var(--ease)!important}
