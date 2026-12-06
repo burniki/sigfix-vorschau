@@ -1879,3 +1879,7 @@ header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,
 .lb .chip{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,0)}
 .nav .ghost{transition:left var(--hover) var(--ease),width var(--hover) var(--ease),opacity var(--hover-fade) var(--ease-fade)!important}
 .btn.submit{transition:width .55s var(--ease),padding .55s var(--ease),background-color var(--hover-fade) var(--ease-fade),color var(--hover-fade) var(--ease-fade),box-shadow var(--hover-fade) var(--ease-fade),transform var(--hover) var(--ease)!important}
+/* Dropdown "Worum geht es?": langer Auswahltext wird abgekürzt (…), statt das Feld aus dem Formular zu schieben */
+.anl-btn .v{flex:1 1 auto;min-width:0;display:block}
+.form .anl,.form .fgroup,.anl-btn,.anl-list{min-width:0;max-width:100%}
+.m2grid>*,.fform,.form>*{min-width:0}
