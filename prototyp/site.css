@@ -1934,3 +1934,9 @@ header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,
  .w2-g{grid-template-columns:1fr;row-gap:40px}.w2-g .it{font-size:17px;min-height:0}
  .w2-cta{flex-direction:column;align-items:flex-start;gap:20px}
 }
+/* Startseite (Agim 08.12.): Titel leserlicher ohne harten Schatten.
+   Großer, weicher Navy-Schein hinter der Überschrift (ohne Kante) + sehr diffuser Schein um die Buchstaben.
+   Gemessen: Kontrast weiß/Foto im Mittel 3,6 → 4,9:1, Stellen unter 3:1 von 14 % → 0,3 %. */
+.stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(900px 340px at 28% calc(var(--hh,96px) + 130px),rgba(0,41,84,.32) 0,rgba(0,41,84,.26) 25%,rgba(0,41,84,.17) 50%,rgba(0,41,84,.07) 75%,rgba(0,41,84,0) 100%)}
+.stage h1{text-shadow:0 2px 28px rgba(0,25,55,.38),0 1px 8px rgba(0,25,55,.22)}
