@@ -155,8 +155,8 @@ const notIn=el=>!el.closest('.lb')&&!el.closest('.proto-bar')&&!el.closest('.mna
 // alte Einblend-Klasse entfernen (sonst blockiert sie die neuen Animationen)
 $$('.reveal').forEach(e=>e.classList.remove('reveal'));
 // 1) Gruppen (horizontal = Reihen, list = senkrechte Listen)
-const ROWS='.ways2,.egrid,.fpills,.facts,.proof,.outs,.terms,.scope,.values,.next3,.ways,.grid6,.row4,.data,.gcols,.scope5 .r2,.form .chips,.cols,.actions';
-const LISTS='.hchk,.pairs,.p2,#dir,.when>div:first-child,.prep,.direct,.legal nav,.rail .steps';
+const ROWS='.ways2,.egrid,.fpills,.facts,.proof,.outs,.terms,.scope,.values,.next3,.ways,.grid6,.row4,.data,.gcols,.scope5 .r2,.form .chips,.actions';
+const LISTS='.hchk,.pairs,.p2,#dir,.when>div:first-child,.prep,.direct,.legal nav,.rail .steps,.iplain,footer .cols>div';
 $$(ROWS).filter(notIn).forEach(g=>g.classList.add('rv-stagger'));
 $$(LISTS).filter(notIn).forEach(g=>g.classList.add('rv-stagger','list'));
 $$('.scope5').forEach(g=>{g.classList.add('rv-stagger')});
@@ -202,15 +202,17 @@ const flush=()=>{raf=0;const list=[...pending].filter(e=>!e.classList.contains('
   const lines=(e,sel)=>{let m=0;e.querySelectorAll(sel).forEach(x=>{m=Math.max(m,+(x.style.getPropertyValue('--l')||0))});return m+1};
   // Startseite: Siegel, Pille, Text und Button kommen als ein Block, kurz versetzt von oben nach unten
   const lead=e=>e.closest('.notch')?70:e.classList.contains('rv-title')?100+lines(e,'.wi')*85:e.classList.contains('rv-lines')?80+(grpOf.has(e)?Math.max(...grpOf.get(e).map(p=>lines(p,'.pw'))):lines(e,'.pw'))*55:
-    e.classList.contains('rv-stagger')?60+Math.min(e.children.length,6)*45:e.classList.contains('rv-img')?140:70;
+    e.classList.contains('rv-stagger')?60+Math.min(e.children.length,6)*(e.classList.contains('list')?90:45):e.classList.contains('rv-img')?140:70;
   // nur was gerade sichtbar ist, bekommt einen Platz in der Abfolge; Übersprungenes (z. B. nach Sprunglink) erscheint sofort
   const vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<vh};
-  let t=first?160:Math.min(450,Math.max(0,busy-performance.now()));const leaderOf=e=>{const g=grpOf.get(e);return g&&g[0]!==e&&list.includes(g[0])?g[0]:null};
-  const starts=list.map(e=>{if(leaderOf(e))return null;const g=grpOf.get(e);if(!(g?g.some(vis):vis(e)))return -1;const s=t;t+=lead(e);return s});first=false;
+  // Warteschlange über alle Durchgänge hinweg: jedes Element startet echt nach dem vorigen (nie zwei gleichzeitig).
+  // Staut es sich (schnelles Scrollen), werden die Abstände enger statt alles auf einmal zu zeigen.
+  const now=performance.now();let at=Math.max(now+(first?160:0),busy);const leaderOf=e=>{const g=grpOf.get(e);return g&&g[0]!==e&&list.includes(g[0])?g[0]:null};
+  const starts=list.map(e=>{if(leaderOf(e))return null;const g=grpOf.get(e);if(!(g?g.some(vis):vis(e)))return -1;
+    const back=at-now,f=back>1400?.3:back>800?.55:1;const s=at-now;at+=lead(e)*f;return s});first=false;
   list.forEach((e,i)=>{const L=leaderOf(e);if(L)starts[i]=starts[list.indexOf(L)]}); // Absätze einer Gruppe starten gemeinsam, die Zeilen-Nummer staffelt sie
-  const last=Math.max(0,...starts),k=last>1200?1200/last:1; // sehr lange Abschnitte: Abstände gleichmäßig straffen
-  busy=performance.now()+Math.min(t,1400)*k; // was als Nächstes ins Bild kommt, reiht sich dahinter ein (Lesereihenfolge bleibt)
-  list.forEach((e,i)=>{e.style.setProperty('--d',(starts[i]<0?0:Math.round(starts[i]*k))+'ms');e.classList.add('is-in')});};
+  busy=at; // was als Nächstes ins Bild kommt, reiht sich dahinter ein (Lesereihenfolge bleibt)
+  list.forEach((e,i)=>{e.style.setProperty('--d',(starts[i]<0?0:Math.round(starts[i]))+'ms');e.classList.add('is-in')});};
 const queue=e=>{if(e.classList.contains('is-in'))return;(grpOf.get(e)||[e]).forEach(x=>{if(!x.classList.contains('is-in'))pending.add(x)});if(!raf)raf=requestAnimationFrame(flush)};
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){queue(x.target);io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
 const start=()=>{items.forEach(e=>io.observe(e));const vh=innerHeight;items.forEach(e=>{if(e.getBoundingClientRect().top<vh*.9)queue(e)})};

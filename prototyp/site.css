@@ -1887,3 +1887,6 @@ header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,
 .lb .close i{transition:transform .5s var(--spring)}
 .lb .close:hover i,.lb .close:focus-visible i{transform:scale(1.15)}
 .lb .close:hover,.zoomlb .zclose:hover{background:rgba(255,255,255,.24)}
+/* Links in der Kontaktliste (Über uns): Unterstrich mit mind. 3:1 Kontrast zum Hintergrund */
+.iplain a{text-decoration-color:#7D7970}
+.iplain a:hover{text-decoration-color:var(--navy)}
