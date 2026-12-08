@@ -147,6 +147,17 @@ document.querySelectorAll('body *').forEach(el=>{
 });
 })();
 
+/* ===== Timeline (Entstörung): Linie füllt sich beim Scrollen, erreichte Punkte werden dunkelblau ===== */
+(function(){const tl=document.querySelector('.tl');if(!tl)return;tl.classList.add('js');
+ const fill=tl.querySelector('.tl-fill'),dots=[...tl.querySelectorAll('.tl-dot')];
+ if(document.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches){dots.forEach(d=>d.classList.add('on'));return}
+ let raf=0;const upd=()=>{raf=0;const r=tl.getBoundingClientRect(),a=dots[0].getBoundingClientRect(),z=dots[dots.length-1].getBoundingClientRect();
+  const top=a.top+a.height/2-r.top,end=z.top+z.height/2-r.top,mark=innerHeight*.6-r.top; // Markierung bei 60 % der Fensterhöhe
+  tl.style.setProperty('--t',top+'px');tl.style.setProperty('--b',(r.height-end)+'px'); // graue Linie genau von Punkt 1 bis zum letzten Punkt
+  fill.style.top=top+'px';fill.style.height=Math.max(0,Math.min(end,mark)-top)+'px';
+  dots.forEach(d=>{const c=d.getBoundingClientRect(),on=c.top+c.height/2-r.top<=mark;if(on&&!d.classList.contains('on')){d.classList.add('on','hit');setTimeout(()=>d.classList.remove('hit'),950)}else if(!on)d.classList.remove('on')})};
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd();})();
+
 /* ===== Einblend-Animationen ===== */
 (function(){
 const RM=document.body.classList.contains('reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -156,7 +167,7 @@ const notIn=el=>!el.closest('.lb')&&!el.closest('.proto-bar')&&!el.closest('.mna
 $$('.reveal').forEach(e=>e.classList.remove('reveal'));
 // 1) Gruppen (horizontal = Reihen, list = senkrechte Listen)
 const ROWS='.ways2,.egrid,.fpills,.facts,.proof,.outs,.terms,.scope,.values,.next3,.ways,.grid6,.row4,.data,.gcols,.scope5 .r2,.form .chips,.actions';
-const LISTS='.hchk,.pairs,.p2,#dir,.when>div:first-child,.prep,.direct,.legal nav,.rail .steps,.iplain,footer .cols>div';
+const LISTS='.hchk,.pairs,.p2,#dir,.when>div:first-child,.prep,.direct,.legal nav,.rail .steps,.iplain,footer .cols>div,.w2-c';
 $$(ROWS).filter(notIn).forEach(g=>g.classList.add('rv-stagger'));
 $$(LISTS).filter(notIn).forEach(g=>g.classList.add('rv-stagger','list'));
 $$('.scope5').forEach(g=>{g.classList.add('rv-stagger')});
@@ -185,7 +196,7 @@ const grpOf=new Map();GROUPS.forEach(g=>g.forEach(p=>grpOf.set(p,g)));
 const measureLines=()=>GROUPS.forEach(g=>{let off=0;g.forEach(p=>{let m=-1;lineIndex(p,'.pw',(w,l)=>{w.style.setProperty('--l',l+off);m=l});off+=m+2})});
 requestAnimationFrame(measureLines);document.fonts&&document.fonts.ready.then(measureLines);
 let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(measureLines,150)});
-const FADES='.dbflat,.urg,.lbl,.crumb,.counter,.outs-lbl,.who,.bignum,.status,.q,.field,.send,.dir .label,.capx,.hint,.gmore,.filters,.consent,.sec-head .tlink,.notch .proof,.tile,.tlink,.banner h2,.rail>.btn,.ft img,.ft .slogan,.fb,.person img,.legal h2,.miniflow .sec-head>.tlink,.det';
+const FADES='.tl>li,.w2-cta,.dbflat,.urg,.lbl,.crumb,.counter,.outs-lbl,.who,.bignum,.status,.q,.field,.send,.dir .label,.capx,.hint,.gmore,.filters,.consent,.sec-head .tlink,.notch .proof,.tile,.tlink,.banner h2,.rail>.btn,.ft img,.ft .slogan,.fb,.person img,.legal h2,.miniflow .sec-head>.tlink,.det';
 $$(FADES).filter(notIn).filter(e=>!e.closest('.rv-stagger,.rv-title,.rv-fade')).forEach(e=>e.classList.add('rv-fade'));
 // 4) Bilder
 const IMGS='.suatc,.stage,.dhero .photo,.pic,.svc .ph,.banner,.ehero .bi,.thanks .bi,.portrait,.teamfoto,.nf,.scope .im,.ecard .im';
@@ -195,7 +206,7 @@ const PRIO=['.stage','.stage h1','.notch .dbflat','.notch .proof','.notch p','.n
 const prio=e=>{const i=PRIO.findIndex(s=>e.matches(s));return i<0?99:i};
 const items=$$('.rv-title,.rv-fade,.rv-stagger,.rv-img,.rv-lines');
 if(RM){items.forEach(e=>e.classList.add('is-in'));return}
-let pending=new Set(),first=true,raf=0,busy=0;
+let pending=new Set(),first=true,raf=0,busy=0,lastStart=-1e9;
 const flush=()=>{raf=0;const list=[...pending].filter(e=>!e.classList.contains('is-in'));pending.clear();if(!list.length)return;
   list.sort((a,b)=>prio(a)-prio(b)||(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1));
   // Zeitleiste: jedes Element startet, sobald das vorige „unterwegs“ ist – große Elemente brauchen mehr Vorlauf
@@ -205,11 +216,11 @@ const flush=()=>{raf=0;const list=[...pending].filter(e=>!e.classList.contains('
     e.classList.contains('rv-stagger')?60+Math.min(e.children.length,6)*(e.classList.contains('list')?90:45):e.classList.contains('rv-img')?140:70;
   // nur was gerade sichtbar ist, bekommt einen Platz in der Abfolge; Übersprungenes (z. B. nach Sprunglink) erscheint sofort
   const vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<vh};
-  // Warteschlange über alle Durchgänge hinweg: jedes Element startet echt nach dem vorigen (nie zwei gleichzeitig).
-  // Staut es sich (schnelles Scrollen), werden die Abstände enger statt alles auf einmal zu zeigen.
-  const now=performance.now();let at=Math.max(now+(first?160:0),busy);const leaderOf=e=>{const g=grpOf.get(e);return g&&g[0]!==e&&list.includes(g[0])?g[0]:null};
+  // Warteschlange über alle Durchgänge hinweg: Neues wartet höchstens kurz (WAIT) auf das Vorige,
+  // hält aber immer einen Mindestabstand (GAP) zum zuletzt gestarteten Element, so starten nie zwei gleichzeitig.
+  const WAIT=250,GAP=80,now=performance.now();let at=first?now+160:Math.max(now,Math.min(Math.max(busy,lastStart+GAP),now+WAIT));if(!first&&at<lastStart+40)at=Math.min(lastStart+40,now+WAIT+120);const leaderOf=e=>{const g=grpOf.get(e);return g&&g[0]!==e&&list.includes(g[0])?g[0]:null};
   const starts=list.map(e=>{if(leaderOf(e))return null;const g=grpOf.get(e);if(!(g?g.some(vis):vis(e)))return -1;
-    const back=at-now,f=back>1400?.3:back>800?.55:1;const s=at-now;at+=lead(e)*f;return s});first=false;
+    const back=at-now,f=first?(back>900?.4:back>500?.65:1):(back>450?.45:back>250?.7:1);const s=at-now;lastStart=at;at+=(first?lead(e):Math.min(lead(e),150))*f;return s});first=false; // beim Scrollen: fester, kurzer Takt statt auf das ganze Vorige zu warten
   list.forEach((e,i)=>{const L=leaderOf(e);if(L)starts[i]=starts[list.indexOf(L)]}); // Absätze einer Gruppe starten gemeinsam, die Zeilen-Nummer staffelt sie
   busy=at; // was als Nächstes ins Bild kommt, reiht sich dahinter ein (Lesereihenfolge bleibt)
   list.forEach((e,i)=>{e.style.setProperty('--d',(starts[i]<0?0:Math.round(starts[i]))+'ms');e.classList.add('is-in')});};
