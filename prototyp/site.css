@@ -1883,3 +1883,7 @@ header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,
 .anl-btn .v{flex:1 1 auto;min-width:0;display:block}
 .form .anl,.form .fgroup,.anl-btn,.anl-list{min-width:0;max-width:100%}
 .m2grid>*,.fform,.form>*{min-width:0}
+/* Galerie-Schließen: Hover wie in der Zoom-Ansicht (weißer Kreis wächst), Fläche deutlich heller */
+.lb .close i{transition:transform .5s var(--spring)}
+.lb .close:hover i,.lb .close:focus-visible i{transform:scale(1.15)}
+.lb .close:hover,.zoomlb .zclose:hover{background:rgba(255,255,255,.24)}

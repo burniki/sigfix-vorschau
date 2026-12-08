@@ -11,7 +11,7 @@ if(stage){
   document.querySelectorAll('#dir .row').forEach(r=>{
     r.addEventListener('mouseenter',()=>{clearTimeout(leaveT);
       stage.querySelectorAll('.layer[data-k]').forEach(l=>l.classList.toggle('on',l.dataset.k===r.dataset.k));
-      stage.classList.add('hov');capt.textContent=r.dataset.c;capi.textContent=r.dataset.i;
+      stage.classList.add('hov');capt.textContent=r.dataset.c;const ip=r.querySelector('.tile svg path');if(ip)capi.replaceChildren(ip.cloneNode());
       cap.querySelector('.t').style.background=r.dataset.k==='E'?'var(--orange)':'var(--navy)';});
   });
   document.getElementById('dir').addEventListener('mouseleave',()=>{leaveT=setTimeout(()=>{stage.classList.remove('hov');stage.querySelectorAll('.layer.on').forEach(l=>l.classList.remove('on'))},600)});
