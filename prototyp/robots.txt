@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://burniki.github.io/sigfix-vorschau/prototyp/sitemap.xml
