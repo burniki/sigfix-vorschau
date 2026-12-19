@@ -95,8 +95,12 @@ document.querySelectorAll('form.form').forEach(f=>{
     errBox&&(errBox.hidden=true);btn.classList.remove('fail');
     btn.style.width=btn.offsetWidth+'px';  // Breite bleibt während des ganzen Ablaufs gleich
     btn.classList.add('busy');say('Wird gesendet');
-    // Prototyp: Versand wird simuliert. Mit ?fehler=1 in der Adresse lässt sich der Fehlerfall testen.
-    const send=new Promise((ok,no)=>setTimeout(()=>(/[?&]fehler=1/.test(location.search)?no():ok()),1400));
+    // Prototyp: Versand wird nur simuliert. Mit ?fehler=1 in der Adresse lässt sich der Fehlerfall testen.
+    // Live-Version (make_live.py setzt data-live): echter Versand über formular.php, Erfolg nur bei bestätigter Antwort.
+    const real=()=>{const d=new FormData(f);d.set('themen',[...f.querySelectorAll('.chips .chip[aria-pressed=true]')].map(c=>c.dataset.k).join(','));
+      const ab=new AbortController(),to=setTimeout(()=>ab.abort(),20000);
+      return fetch(f.getAttribute('action'),{method:'POST',body:d,headers:{Accept:'application/json'},signal:ab.signal}).then(r=>r.json().then(j=>{if(!r.ok||!j.ok)throw 0})).finally(()=>clearTimeout(to))};
+    const send=f.hasAttribute('data-live')&&!bot?real():new Promise((ok,no)=>setTimeout(()=>(/[?&]fehler=1/.test(location.search)?no():ok()),1400));
     send.then(()=>{btn.classList.remove('busy');if(bot){btn.style.width='';say('Anfrage absenden');return}
       btn.classList.add('done');say('Gesendet');setTimeout(()=>{location.href='danke.html'},1100)})
     .catch(()=>{btn.classList.remove('busy');btn.classList.add('fail');say('Erneut senden');
