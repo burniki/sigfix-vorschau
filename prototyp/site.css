@@ -1947,6 +1947,8 @@ header,.hbg,.menu-btn,.emerg,.crumb a,.crumb a.c0,.cols a,.cols .fi .msr,.ulink,
 /* Komplett-Check 19.12.: nichts darf breiter sein als der Bildschirm oder abgeschnitten werden */
 @media(min-width:1024px) and (max-width:1099px){.panel{grid-template-columns:340px minmax(0,1fr);gap:36px}.panel .form{min-width:0}.panel .form .send{flex-direction:column;align-items:flex-start}}
 @media(max-width:899px){.next3,.values{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:1023px){.thanks,.cta2 .ways2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1023px){.panel,.thanks,.cta2 .ways2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:439px){.thanks h1{font-size:min(34px,7.3vw)}}
 @media(max-width:359px){.cta2 .gocirc{display:none}.kcta .ihead p{font-size:15px}.kcta h2{font-size:24px}.next3 div{padding:24px 20px}.next3 span{font-size:15px}.legal h2{font-size:20px}.kF .fh1{font-size:28px}.cta2 .wy b{white-space:normal}.gmore .btn{font-size:14px}}
+@media(min-width:640px) and (max-width:767px){.panel .form .send{flex-direction:column;align-items:flex-start}}
+@media(max-width:339px){.panel .form .consent span{font-size:12.5px}}
